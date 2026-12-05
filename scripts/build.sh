@@ -598,6 +598,15 @@ EOF
             done
         fi
 
+        if [[ "${category}" == "Other" ]]; then
+            if [[ ${wrote_heading} -eq 0 ]]; then
+                echo "# ${category_heading}" >> "book/src/SUMMARY.md"
+                echo "" >> "book/src/SUMMARY.md"
+                wrote_heading=1
+            fi
+            echo "- [System Contract Considerations](writeups/system-contract-considerations.md)" >> "book/src/SUMMARY.md"
+        fi
+
         if [[ ${wrote_heading} -eq 1 ]]; then
             echo "" >> "book/src/SUMMARY.md"
         fi
@@ -610,6 +619,7 @@ generate_writeup_pages() {
     log_info "Generating inline writeup pages..."
 
     mkdir -p book/src/writeups
+    cp writeups/system-contract-considerations.md book/src/writeups/system-contract-considerations.md
     if [[ -d "writeups/diagrams" ]]; then
         mkdir -p book/src/writeups/diagrams
         cp -R writeups/diagrams/. book/src/writeups/diagrams/
@@ -818,6 +828,12 @@ EOF
                 homepage_card "writeups/${research_writeup_slugs[$i]}.html" "Writeup" "" \
                     "${research_writeup_nav_titles[$i]}" "${research_writeup_descriptions[$i]}"
             done
+        fi
+        if [[ "${category}" == "Other" ]]; then
+            [[ ${wrote_header} -eq 0 ]] && { homepage_section_open "${category}"; wrote_header=1; }
+            homepage_card "writeups/system-contract-considerations.html" "Writeup" "" \
+                "System Contract Considerations" \
+                "Executable Python specifications, native handlers, and fork-selected EVM bytecode for Ethereum system contracts."
         fi
         [[ ${wrote_header} -eq 1 ]] && homepage_section_close
     done
