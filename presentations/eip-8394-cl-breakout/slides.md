@@ -8,7 +8,6 @@ theme: default
 paginate: true
 size: 16:9
 header: 'EIP-8394 · CL breakout'
-footer: 'Francesco Risitano'
 style: |
   section {
     background: #f8f7f4;
