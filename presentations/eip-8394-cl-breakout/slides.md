@@ -38,6 +38,8 @@ style: |
   .admission { padding: 44px 32px 34px; }
   .takeaway { font-size: 25px; border-left: 5px solid #6245be; padding-left: 16px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 14px; }
+  .api { padding-top: 44px; }
+  .api pre { font-size: 18px; line-height: 1.18; }
   .source { font-size: 17px; color: #565369; }
 ---
 
@@ -101,6 +103,8 @@ Operator context: https://github.com/ethereum/EIPs/pull/12968#discussion_r497747
 
 ---
 
+<!-- _class: api -->
+
 ## Deposit contract API
 
 ```python
@@ -112,15 +116,22 @@ class DepositContract:
     deposit_count: int
     top_up_count: int
 
+    # Verify the proof and reserve the key.
     def preregister(self, settings: ValidatorSettings, proof: bytes) -> None: ...
-    def finalize_preregistration(
-        self, settings: ValidatorSettings, amount_gwei: int
-    ) -> CredentialDepositRequest: ...
-    def deposit(
-        self, settings: ValidatorSettings, proof: bytes, amount_gwei: int
-    ) -> CredentialDepositRequest: ...
+
+    # Match the commitment and fund the deposit.
+    def finalize_preregistration(self, settings: ValidatorSettings, amount_gwei: int) -> CredentialDepositRequest: ...
+
+    # Verify the proof and fund a new deposit.
+    def deposit(self, settings: ValidatorSettings, proof: bytes, amount_gwei: int) -> CredentialDepositRequest: ...
+
+    # Add funds to an occupied key.
     def top_up(self, pubkey: bytes, amount_gwei: int) -> CredentialTopUpRequest: ...
+
+    # Read remaining deposit slots in this block.
     def remaining_deposit_capacity(self) -> int: ...
+
+    # Read remaining top-up slots in this block.
     def remaining_top_up_capacity(self) -> int: ...
 ```
 
