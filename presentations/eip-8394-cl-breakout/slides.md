@@ -42,7 +42,7 @@ style: |
   .source { font-size: 17px; color: #565369; }
 ---
 
-# An occupied key makes a new deposit revert
+# Front-running
 
 <div class="figure"><img src="assets/legacy-front-running.svg" alt="The pool receives signed deposit data, but the operator registers the same key first with different withdrawal credentials." style="height:350px"></div>
 
