@@ -36,7 +36,6 @@ style: |
   .figure { text-align: center; margin: 6px 0 12px; }
   .figure img { max-width: 100%; object-fit: contain; }
   .admission { padding: 44px 32px 34px; }
-  .takeaway { font-size: 25px; border-left: 5px solid #6245be; padding-left: 16px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 14px; }
   .api { padding-top: 44px; }
   .api pre { font-size: 18px; line-height: 1.18; }
@@ -46,8 +45,6 @@ style: |
 # An occupied key makes a new deposit revert
 
 <div class="figure"><img src="assets/legacy-front-running.svg" alt="The pool receives signed deposit data, but the operator registers the same key first with different withdrawal credentials." style="height:350px"></div>
-
-<div class="takeaway">With EIP-8394, the pool’s deposit reverts when the key is already occupied. Topping up requires a separate call.</div>
 
 <!--
 The pool intends to create a validator with its own withdrawal credentials. If the key already exists, the legacy path can treat the deposit as a top-up. The goal is a clear transaction outcome for the funder.
