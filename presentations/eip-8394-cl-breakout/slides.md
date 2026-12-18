@@ -101,6 +101,31 @@ Operator context: https://github.com/ethereum/EIPs/pull/12968#discussion_r497747
 
 ---
 
+## Deposit contract API
+
+```python
+class DepositContract:
+    enabled: bool
+    registry: dict[bytes, int]  # 0 = unused, 1 = occupied, >1 = commitment
+    deposit_cap: int
+    top_up_cap: int
+    deposit_count: int
+    top_up_count: int
+
+    def preregister(self, settings: ValidatorSettings, proof: bytes) -> None: ...
+    def finalize_preregistration(self, settings: ValidatorSettings, amount_gwei: int) -> None: ...
+    def deposit(self, settings: ValidatorSettings, proof: bytes, amount_gwei: int) -> None: ...
+    def top_up(self, pubkey: bytes, amount_gwei: int) -> None: ...
+    def remaining_deposit_capacity(self) -> int: ...
+    def remaining_top_up_capacity(self) -> int: ...
+```
+
+<!--
+This is an interface sketch. ValidatorSettings groups the 40-byte public key, 40 bytes of VRF material, 32-byte withdrawal credentials, and sweep threshold. The funding methods receive transaction value in the real contract. Deposit and finalization emit the same deposit log. Top-up emits its own log. Preregistration only stores the commitment.
+-->
+
+---
+
 ## Decisions for the breakout
 
 1. **Fork boundary.** How should the CL handle the last full pre-Izar parent and deposits already pending at activation?
