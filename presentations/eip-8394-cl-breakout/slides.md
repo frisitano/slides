@@ -52,6 +52,44 @@ The pool intends to create a validator with its own withdrawal credentials. If t
 
 ---
 
+<!-- _class: api -->
+
+## Deposit contract API
+
+```python
+class DepositContract:
+    enabled: bool
+    registry: dict[Bytes32, U256]  # hash(pubkey) -> registry word
+    deposit_cap: int
+    top_up_cap: int
+    deposit_count: int
+    top_up_count: int
+
+    # Verify the proof and reserve the key.
+    def preregister(self, settings: ValidatorSettings, proof: bytes) -> None: ...
+
+    # Match the commitment and fund the deposit.
+    def finalize_preregistration(self, settings: ValidatorSettings, amount_gwei: int) -> CredentialDepositRequest: ...
+
+    # Verify the proof and fund a new deposit.
+    def deposit(self, settings: ValidatorSettings, proof: bytes, amount_gwei: int) -> CredentialDepositRequest: ...
+
+    # Add funds to an occupied key.
+    def top_up(self, pubkey: bytes, amount_gwei: int) -> CredentialTopUpRequest: ...
+
+    # Read remaining deposit slots in this block.
+    def remaining_deposit_capacity(self) -> int: ...
+
+    # Read remaining top-up slots in this block.
+    def remaining_top_up_capacity(self) -> int: ...
+```
+
+<!--
+This is an interface sketch. The registry key is the domain-separated hash of the public key. Its word is zero for unused, one for occupied, or a preregistration commitment. ValidatorSettings groups the 40-byte public key, 40 bytes of VRF material, 32-byte withdrawal credentials, and sweep threshold. The return types represent the emitted requests in this sketch. In the real contract, funding methods receive transaction value and emit logs. Deposit and finalization emit the same deposit log. Top-up emits its own log. Preregistration only stores the commitment.
+-->
+
+---
+
 ## One registry, three states
 
 <div class="figure"><img src="assets/registry-states.svg" alt="Unused keys can become occupied by direct deposit or go through a preregistered state first. Top-ups leave an occupied key occupied." style="height:270px"></div>
@@ -96,44 +134,6 @@ The full pre-Izar parent still needs validation under its original commitment. T
 Why receipt logs? An EL queue absorbs bursts and permits larger submissions, but adds delayed forwarding and a queued balance for pools to track. Receipt logs forward accepted requests in the same block. Capacity reads let a pool resize a batch during execution.
 Why EL preregistration? A small initial deposit reserves a key by funding it early. EL preregistration lets the consensus entry wait until funding. A CL preregistration places the commitment in beacon state. An EL commitment lets the deposit contract verify and enforce the pool’s settings during funding.
 Operator context: https://github.com/ethereum/EIPs/pull/12968#discussion_r4977477748 and https://github.com/ethereum/EIPs/pull/12968#issuecomment-7839879781
--->
-
----
-
-<!-- _class: api -->
-
-## Deposit contract API
-
-```python
-class DepositContract:
-    enabled: bool
-    registry: dict[Bytes32, U256]  # hash(pubkey) -> registry word
-    deposit_cap: int
-    top_up_cap: int
-    deposit_count: int
-    top_up_count: int
-
-    # Verify the proof and reserve the key.
-    def preregister(self, settings: ValidatorSettings, proof: bytes) -> None: ...
-
-    # Match the commitment and fund the deposit.
-    def finalize_preregistration(self, settings: ValidatorSettings, amount_gwei: int) -> CredentialDepositRequest: ...
-
-    # Verify the proof and fund a new deposit.
-    def deposit(self, settings: ValidatorSettings, proof: bytes, amount_gwei: int) -> CredentialDepositRequest: ...
-
-    # Add funds to an occupied key.
-    def top_up(self, pubkey: bytes, amount_gwei: int) -> CredentialTopUpRequest: ...
-
-    # Read remaining deposit slots in this block.
-    def remaining_deposit_capacity(self) -> int: ...
-
-    # Read remaining top-up slots in this block.
-    def remaining_top_up_capacity(self) -> int: ...
-```
-
-<!--
-This is an interface sketch. The registry key is the domain-separated hash of the public key. Its word is zero for unused, one for occupied, or a preregistration commitment. ValidatorSettings groups the 40-byte public key, 40 bytes of VRF material, 32-byte withdrawal credentials, and sweep threshold. The return types represent the emitted requests in this sketch. In the real contract, funding methods receive transaction value and emit logs. Deposit and finalization emit the same deposit log. Top-up emits its own log. Preregistration only stores the commitment.
 -->
 
 ---
