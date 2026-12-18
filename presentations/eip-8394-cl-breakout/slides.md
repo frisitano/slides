@@ -90,6 +90,20 @@ This is an interface sketch. The registry key is the domain-separated hash of th
 
 ---
 
+<!-- _class: admission -->
+
+## How the contract admits funding
+
+<div class="figure"><img src="assets/contract-admission.svg" alt="Activity diagram showing direct deposit, preregistration, finalization and top-up checks and reverts." style="width:100%;height:525px"></div>
+
+<!--
+Why receipt logs? An EL queue absorbs bursts and permits larger submissions, but adds delayed forwarding and a queued balance for pools to track. Receipt logs forward accepted requests in the same block. Capacity reads let a pool resize a batch during execution.
+Why EL preregistration? A small initial deposit reserves a key by funding it early. EL preregistration lets the consensus entry wait until funding. A CL preregistration places the commitment in beacon state. An EL commitment lets the deposit contract verify and enforce the pool’s settings during funding.
+Operator context: https://github.com/ethereum/EIPs/pull/12968#discussion_r4977477748 and https://github.com/ethereum/EIPs/pull/12968#issuecomment-7839879781
+-->
+
+---
+
 ## One registry, three states
 
 <div class="figure"><img src="assets/registry-states.svg" alt="Unused keys can become occupied by direct deposit or go through a preregistered state first. Top-ups leave an occupied key occupied." style="height:270px"></div>
@@ -120,20 +134,6 @@ Direct deposits and finalizations produce the same deposit request. The EL deriv
 
 <!--
 The full pre-Izar parent still needs validation under its original commitment. The last pre-fork payload and deposits already pending at Izar are separate cases. The proposal requires surviving legacy keys to be covered before new funding opens. The migration mechanism remains open.
--->
-
----
-
-<!-- _class: admission -->
-
-## How the contract admits funding
-
-<div class="figure"><img src="assets/contract-admission.svg" alt="Activity diagram showing direct deposit, preregistration, finalization and top-up checks and reverts." style="width:100%;height:525px"></div>
-
-<!--
-Why receipt logs? An EL queue absorbs bursts and permits larger submissions, but adds delayed forwarding and a queued balance for pools to track. Receipt logs forward accepted requests in the same block. Capacity reads let a pool resize a batch during execution.
-Why EL preregistration? A small initial deposit reserves a key by funding it early. EL preregistration lets the consensus entry wait until funding. A CL preregistration places the commitment in beacon state. An EL commitment lets the deposit contract verify and enforce the pool’s settings during funding.
-Operator context: https://github.com/ethereum/EIPs/pull/12968#discussion_r4977477748 and https://github.com/ethereum/EIPs/pull/12968#issuecomment-7839879781
 -->
 
 ---
