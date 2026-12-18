@@ -1,5 +1,9 @@
 ---
 marp: true
+title: EIP-8394 Deposit Contract
+nav_title: EIP-8394 Deposit Contract
+category: EIP-8394
+description: "Consensus-layer breakout on validator deposit front-running, contract admission, and the Izar transition."
 theme: default
 paginate: true
 size: 16:9
