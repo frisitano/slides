@@ -104,16 +104,6 @@ Operator context: https://github.com/ethereum/EIPs/pull/12968#discussion_r497747
 
 ---
 
-## What the consensus layer receives
-
-<div class="figure"><img src="assets/request-delivery.svg" alt="Funding calls emit logs. The execution layer derives separate deposit and top-up lists, and the consensus layer enqueues deposits first." style="height:460px"></div>
-
-<!--
-Direct deposits and finalizations produce the same deposit request. The EL derives an EIP-7685 batch from receipts for each nonempty request type, preserving order within each type. Preregistration creates no request. Both capacities can be read separately at execution time.
--->
-
----
-
 ## What changes at Izar
 
 <div class="figure"><img src="assets/fork-handoff.svg" alt="Before Izar the execution layer records forwarded EIP-8483 keys. At Izar the EL stops forwarding legacy deposits and EIP-8483 validator registrations. The end-of-block call enables the new contract." style="height:460px"></div>
