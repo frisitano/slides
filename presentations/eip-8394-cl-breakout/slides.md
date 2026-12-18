@@ -65,17 +65,17 @@ class DepositContract:
     deposit_count: int
     top_up_count: int
 
-    # Verify the proof and reserve the key.
-    def preregister(self, settings: ValidatorSettings, proof: bytes) -> None: ...
-
-    # Match the commitment and fund the deposit.
-    def finalize_preregistration(self, settings: ValidatorSettings, amount_gwei: int) -> CredentialDepositRequest: ...
-
     # Verify the proof and fund a new deposit.
     def deposit(self, settings: ValidatorSettings, proof: bytes, amount_gwei: int) -> CredentialDepositRequest: ...
 
     # Add funds to an occupied key.
     def top_up(self, pubkey: bytes, amount_gwei: int) -> CredentialTopUpRequest: ...
+
+    # Verify the proof and reserve the key.
+    def preregister(self, settings: ValidatorSettings, proof: bytes) -> None: ...
+
+    # Match the commitment and fund the deposit.
+    def finalize_preregistration(self, settings: ValidatorSettings, amount_gwei: int) -> CredentialDepositRequest: ...
 
     # Read remaining deposit slots in this block.
     def remaining_deposit_capacity(self) -> int: ...
