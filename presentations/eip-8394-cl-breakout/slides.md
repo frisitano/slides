@@ -35,7 +35,7 @@ style: |
   td, th { padding: 9px 14px; }
   .figure { text-align: center; margin: 6px 0 12px; }
   .figure img { max-width: 100%; object-fit: contain; }
-  .admission { padding-left: 32px; padding-right: 32px; }
+  .admission { padding: 44px 32px 34px; }
   .takeaway { font-size: 25px; border-left: 5px solid #6245be; padding-left: 16px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 14px; }
   .source { font-size: 17px; color: #565369; }
@@ -91,7 +91,7 @@ The full pre-Izar parent still needs validation under its original commitment. T
 
 ## How the contract admits funding
 
-<div class="figure"><img src="assets/contract-admission.svg" alt="Activity diagram showing direct deposit, preregistration, finalization and top-up checks and reverts." style="width:100%;height:490px"></div>
+<div class="figure"><img src="assets/contract-admission.svg" alt="Activity diagram showing direct deposit, preregistration, finalization and top-up checks and reverts." style="width:100%;height:525px"></div>
 
 <!--
 Why receipt logs? An EL queue absorbs bursts and permits larger submissions, but adds delayed forwarding and a queued balance for pools to track. Receipt logs forward accepted requests in the same block. Capacity reads let a pool resize a batch during execution.
