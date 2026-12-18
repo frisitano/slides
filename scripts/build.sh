@@ -29,7 +29,7 @@ declare -a deck_kinds=()
 declare -a deck_dates=()
 declare -a deck_descriptions=()
 declare -a deck_orders=()
-declare -a category_order=("EIP-8025" "Post Quantum Data Availability" "Formal Verification" "Other")
+declare -a category_order=("EIP-8025" "EIP-8394" "Post Quantum Data Availability" "Formal Verification" "Other")
 
 declare -a writeup_titles=(
     "EIP-8025 Lighthouse architecture for maintainers"

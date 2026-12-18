@@ -1,0 +1,117 @@
+---
+marp: true
+title: EIP-8394 Deposit Contract
+nav_title: EIP-8394 Deposit Contract
+category: EIP-8394
+description: "Consensus-layer breakout on validator deposit front-running, contract admission, and the Izar transition."
+theme: default
+paginate: true
+size: 16:9
+header: 'EIP-8394 · CL breakout'
+footer: 'Francesco Risitano'
+style: |
+  section {
+    background: #f8f7f4;
+    color: #171828;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 26px;
+    padding: 58px 70px 52px;
+    justify-content: flex-start;
+  }
+  section::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #6245be 55%, #007b86);
+  }
+  h1, h2 { color: #211842; margin-top: 8px; margin-bottom: 16px; }
+  h1 { font-size: 53px; }
+  h2 { font-size: 45px; }
+  header, footer { color: #565369; font-size: 16px; }
+  p { margin-top: 0.45em; margin-bottom: 0.55em; }
+  li { margin: 0.42em 0; }
+  strong { color: #332275; }
+  code { background: #eeebf7; color: #2c2058; }
+  a { color: #4d31a8; }
+  table { font-size: 22px; }
+  th { background: #ece7fa; }
+  td, th { padding: 9px 14px; }
+  .figure { text-align: center; margin: 6px 0 12px; }
+  .figure img { max-width: 100%; object-fit: contain; }
+  .admission { padding: 44px 32px 34px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 14px; }
+  .api { padding-top: 44px; }
+  .api pre { font-size: 18px; line-height: 1.18; }
+  .source { font-size: 17px; color: #565369; }
+---
+
+# Front-running
+
+<div class="figure"><img src="assets/legacy-front-running.svg" alt="The pool receives signed deposit data, but the operator registers the same key first with different withdrawal credentials." style="height:350px"></div>
+
+<!--
+The pool intends to create a validator with its own withdrawal credentials. If the key already exists, the legacy path can treat the deposit as a top-up. The goal is a clear transaction outcome for the funder.
+-->
+
+---
+
+<!-- _class: api -->
+
+## Deposit contract API
+
+```python
+class DepositContract:
+    enabled: bool
+    registry: dict[Bytes32, U256]  # hash(pubkey) -> registry word
+    deposit_cap: int               # Registry: 0 unused, 1 occupied, >1 preregistration commitment.
+    top_up_cap: int
+    deposit_count: int
+    top_up_count: int
+
+    # Verify the proof and fund a new deposit.
+    def deposit(self, settings: ValidatorSettings, proof: bytes, amount_gwei: int) -> CredentialDepositRequest: ...
+
+    # Add funds to an occupied key.
+    def top_up(self, pubkey: bytes, amount_gwei: int) -> CredentialTopUpRequest: ...
+
+    # Verify the proof and reserve the key.
+    def preregister(self, settings: ValidatorSettings, proof: bytes) -> None: ...
+
+    # Match the commitment and fund the deposit.
+    def finalize_preregistration(self, settings: ValidatorSettings, amount_gwei: int) -> CredentialDepositRequest: ...
+
+    # Read remaining deposit slots in this block.
+    def remaining_deposit_capacity(self) -> int: ...
+
+    # Read remaining top-up slots in this block.
+    def remaining_top_up_capacity(self) -> int: ...
+```
+
+<!--
+This is an interface sketch. The registry key is the domain-separated hash of the public key. Its word is zero for unused, one for occupied, or a preregistration commitment. ValidatorSettings groups the 40-byte public key, 40 bytes of VRF material, 32-byte withdrawal credentials, and sweep threshold. The return types represent the emitted requests in this sketch. In the real contract, funding methods receive transaction value and emit logs. Deposit and finalization emit the same deposit log. Top-up emits its own log. Preregistration only stores the commitment.
+-->
+
+---
+
+<!-- _class: admission -->
+
+## Funding
+
+<div class="figure"><img src="assets/contract-admission.svg" alt="Activity diagram showing direct deposit, preregistration, finalization and top-up checks and reverts." style="width:100%;height:525px"></div>
+
+<!--
+Why receipt logs? An EL queue absorbs bursts and permits larger submissions, but adds delayed forwarding and a queued balance for pools to track. Receipt logs forward accepted requests in the same block. Capacity reads let a pool resize a batch during execution.
+Why EL preregistration? A small initial deposit reserves a key by funding it early. EL preregistration lets the consensus entry wait until funding. A CL preregistration places the commitment in beacon state. An EL commitment lets the deposit contract verify and enforce the pool’s settings during funding.
+Operator context: https://github.com/ethereum/EIPs/pull/12968#discussion_r4977477748 and https://github.com/ethereum/EIPs/pull/12968#issuecomment-7839879781
+-->
+
+---
+
+## Fork Transition
+
+<div class="figure"><img src="assets/fork-handoff.svg" alt="Before Izar the execution layer records forwarded EIP-8483 keys. At Izar the EL stops forwarding legacy deposits and EIP-8483 validator registrations. The end-of-block call enables the new contract." style="height:460px"></div>
+
+<!--
+The full pre-Izar parent still needs validation under its original commitment. The last pre-fork payload and deposits already pending at Izar are separate cases. The proposal requires surviving legacy keys to be covered before new funding opens. The migration mechanism remains open.
+-->
