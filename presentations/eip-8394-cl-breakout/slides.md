@@ -110,7 +110,7 @@ Operator context: https://github.com/ethereum/EIPs/pull/12968#discussion_r497747
 ```python
 class DepositContract:
     enabled: bool
-    registry: dict[bytes, int]  # 0 = unused, 1 = occupied, >1 = commitment
+    registry: dict[Bytes32, U256]  # hash(pubkey) -> registry word
     deposit_cap: int
     top_up_cap: int
     deposit_count: int
@@ -136,7 +136,7 @@ class DepositContract:
 ```
 
 <!--
-This is an interface sketch. ValidatorSettings groups the 40-byte public key, 40 bytes of VRF material, 32-byte withdrawal credentials, and sweep threshold. The return types represent the emitted requests in this sketch. In the real contract, funding methods receive transaction value and emit logs. Deposit and finalization emit the same deposit log. Top-up emits its own log. Preregistration only stores the commitment.
+This is an interface sketch. The registry key is the domain-separated hash of the public key. Its word is zero for unused, one for occupied, or a preregistration commitment. ValidatorSettings groups the 40-byte public key, 40 bytes of VRF material, 32-byte withdrawal credentials, and sweep threshold. The return types represent the emitted requests in this sketch. In the real contract, funding methods receive transaction value and emit logs. Deposit and finalization emit the same deposit log. Top-up emits its own log. Preregistration only stores the commitment.
 -->
 
 ---
