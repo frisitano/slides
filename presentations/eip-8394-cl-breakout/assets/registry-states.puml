@@ -1,15 +1,19 @@
 @startuml
-skinparam monochrome true
-start
-:Unused key (0);
-if (Preregister first?) then (yes)
-  :Verify proof and store settings digest;
-  :Preregistered;
-  :Match settings and fund deposit;
-else (direct deposit)
-  :Verify proof and fund deposit;
-endif
-:Occupied key (1);
-:Top-ups can fund the occupied key;
-stop
+left to right direction
+skinparam backgroundColor transparent
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 18
+skinparam state {
+  BackgroundColor #F1EDFF
+  BorderColor #6B4DC3
+  FontColor #1C1631
+  ArrowColor #544680
+}
+state "Unused\n0" as unused
+state "Preregistered\nSettings digest" as reserved
+state "Occupied\n1" as occupied
+unused --> reserved : Preregister\nVerify proof, store digest
+reserved --> occupied : Finalize\nMatch settings, fund deposit
+unused --> occupied : Direct deposit\nVerify proof and fund
+occupied --> occupied : Top-up
 @enduml
