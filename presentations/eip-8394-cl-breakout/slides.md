@@ -104,20 +104,6 @@ Operator context: https://github.com/ethereum/EIPs/pull/12968#discussion_r497747
 
 ---
 
-## One registry, three states
-
-<div class="figure"><img src="assets/registry-states.svg" alt="Unused keys can become occupied by direct deposit or go through a preregistered state first. Top-ups leave an occupied key occupied." style="height:270px"></div>
-
-- **Preregister.** Verify the proof once, store the signed-settings digest, and take no principal.
-- **Finalize.** Match the settings, fund the deposit, and replace the commitment with **occupied (1)**.
-- **Top up.** Fund an occupied key using the explicit top-up call.
-
-<!--
-Preregistration writes only EL state, uses no deposit slot and sends no request to the CL. A pool can keep the 120 bytes of signed settings and select the keys to fund during transaction execution. Direct deposits and finalizations share one funding path and deposit budget.
--->
-
----
-
 ## What the consensus layer receives
 
 <div class="figure"><img src="assets/request-delivery.svg" alt="Funding calls emit logs. The execution layer derives separate deposit and top-up lists, and the consensus layer enqueues deposits first." style="height:460px"></div>
