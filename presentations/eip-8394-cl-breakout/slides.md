@@ -88,7 +88,7 @@ The full pre-Izar parent still needs validation under its original commitment. T
 
 ## How the contract admits funding
 
-<div class="figure"><img src="assets/contract-admission.svg" alt="Activity diagram showing direct deposit, preregistration, finalization and top-up checks and reverts." style="width:100%;height:445px"></div>
+<div class="figure"><img src="assets/contract-admission.svg" alt="Activity diagram showing direct deposit, preregistration, finalization and top-up checks and reverts." style="width:100%;height:470px"></div>
 
 <!--
 Why receipt logs? An EL queue absorbs bursts and permits larger submissions, but adds delayed forwarding and a queued balance for pools to track. Receipt logs forward accepted requests in the same block. Capacity reads let a pool resize a batch during execution.
