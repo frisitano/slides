@@ -37,18 +37,6 @@ style: |
   .figure img { max-width: 100%; object-fit: contain; }
   .takeaway { font-size: 25px; border-left: 5px solid #6245be; padding-left: 16px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 14px; }
-  .lane {
-    display: grid;
-    grid-template-columns: 214px 1fr 34px 1fr;
-    align-items: center;
-    gap: 12px;
-    margin: 16px 0;
-    font-size: 21px;
-  }
-  .lane > strong { font-size: 23px; }
-  .step { background: #eee9fb; padding: 9px 14px; border-radius: 8px; }
-  .refund .step { background: #e2f2f2; }
-  .arrow { color: #5d43a9; font-size: 27px; text-align: center; }
   .source { font-size: 17px; color: #565369; }
 ---
 
@@ -94,28 +82,6 @@ Direct deposits and finalizations produce the same deposit request. The EL deriv
 
 <!--
 The full pre-Izar parent still needs validation under its original commitment. The last pre-fork payload and deposits already pending at Izar are separate cases. The proposal requires surviving legacy keys to be covered before new funding opens. The migration mechanism remains open.
--->
-
----
-
-## What if the EL and CL disagree about a key?
-
-<div role="img" aria-label="Three alternatives: distinguish identities with a version byte, partition the 40-byte keys by fixed patterns, or return principal to the execution layer after consensus rejection.">
-<div class="lane">
-  <strong>Version byte</strong><div class="step">40-byte public key</div><div class="arrow">→</div><div class="step"><strong>Version</strong> + 40-byte public key</div>
-</div>
-<div class="lane">
-  <strong>Fixed key patterns</strong><div class="step">EIP-8483 → pattern A<br>EIP-8394 → pattern B</div><div class="arrow">→</div><div class="step">Two disjoint sets of 40-byte keys</div>
-</div>
-<div class="lane refund">
-  <strong>CL-to-EL refund</strong><div class="step">EL accepts → CL rejects</div><div class="arrow">→</div><div class="step">Return principal through the EL</div>
-</div>
-</div>
-
-<div class="takeaway">Alternatives for discussion</div>
-
-<!--
-A version stored as metadata alone would not separate identities. It would need consistent lookup and migration rules. Fixed patterns constrain key generation and need a treatment for keys generated before the fork. For CL-to-EL refunds, specify recipient and accounting across the queue and reorgs. The draft records carry no payer or refund recipient, and the funder may differ from the holder of the withdrawal credentials. The refund path would address principal recovery even when an acceptance invariant fails, while the key proposals aim to prevent an identity conflict.
 -->
 
 ---
