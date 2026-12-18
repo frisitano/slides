@@ -105,7 +105,7 @@ Operator context: https://github.com/ethereum/EIPs/pull/12968#discussion_r497747
 
 ---
 
-## What changes at Izar
+## Fork Transition
 
 <div class="figure"><img src="assets/fork-handoff.svg" alt="Before Izar the execution layer records forwarded EIP-8483 keys. At Izar the EL stops forwarding legacy deposits and EIP-8483 validator registrations. The end-of-block call enables the new contract." style="height:460px"></div>
 
