@@ -37,13 +37,18 @@ style: |
   .figure img { max-width: 100%; object-fit: contain; }
   .takeaway { font-size: 25px; border-left: 5px solid #6245be; padding-left: 16px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 14px; }
-  .card { padding: 17px 20px; background: #eee9fb; border-radius: 10px; }
-  .flow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin: 24px 0; }
-  .flow .card { min-height: 170px; }
-  .card.teal { background: #e2f2f2; }
-  .card h3 { margin: 0 0 8px; font-size: 26px; color: #292046; }
-  .card p { font-size: 22px; }
-  .path { font-family: "SF Mono", Consolas, monospace; font-size: 19px; }
+  .lane {
+    display: grid;
+    grid-template-columns: 214px 1fr 34px 1fr;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+    font-size: 21px;
+  }
+  .lane > strong { font-size: 23px; }
+  .step { background: #eee9fb; padding: 9px 14px; border-radius: 8px; }
+  .refund .step { background: #e2f2f2; }
+  .arrow { color: #5d43a9; font-size: 27px; text-align: center; }
   .source { font-size: 17px; color: #565369; }
 ---
 
@@ -75,29 +80,17 @@ Preregistration writes only EL state, uses no deposit slot and sends no request 
 
 ## What the consensus layer receives
 
-<div class="flow">
-<div class="card"><h3>Deposit contract</h3><p>Direct deposits and finalizations emit deposit logs. Top-ups emit top-up logs.</p></div>
-<div class="card"><h3>Execution layer →</h3><p>Derive two EIP-7685 request batches from the payload’s receipts.</p></div>
-<div class="card teal"><h3>Consensus layer</h3><p>For each payload, enqueue deposits before top-ups.</p></div>
-</div>
-
-<div class="takeaway">Preregistration creates no consensus request.</div>
+<div class="figure"><img src="assets/request-delivery.svg" alt="Funding calls emit logs. The execution layer derives separate deposit and top-up lists, and the consensus layer enqueues deposits first." style="height:460px"></div>
 
 <!--
-Direct deposits and finalizations produce the same deposit request. The EL derives two EIP-7685 batches from receipts, preserving order within each type. Preregistration creates no request. Both capacities can be read separately at execution time.
+Direct deposits and finalizations produce the same deposit request. The EL derives an EIP-7685 batch from receipts for each nonempty request type, preserving order within each type. Preregistration creates no request. Both capacities can be read separately at execution time.
 -->
 
 ---
 
 ## What changes at Izar
 
-<div class="flow">
-<div class="card"><h3>Before Izar</h3><p>Record keys from forwarded EIP-8483 validator registrations.</p></div>
-<div class="card"><h3>Izar block</h3><p>End legacy deposit and EIP-8483 validator registration forwarding. Enable the new contract at end of block.</p></div>
-<div class="card teal"><h3>Next block</h3><p>Funding and preregistration through EIP-8394 begin.</p></div>
-</div>
-
-<div class="takeaway">Keep the last pre-fork payload’s commitment. Decide separately how to handle requests from that payload and deposits already pending.</div>
+<div class="figure"><img src="assets/fork-handoff.svg" alt="Before Izar the execution layer records forwarded EIP-8483 keys. At Izar the EL stops forwarding legacy deposits and EIP-8483 validator registrations. The end-of-block call enables the new contract." style="height:460px"></div>
 
 <!--
 The full pre-Izar parent still needs validation under its original commitment. The last pre-fork payload and deposits already pending at Izar are separate cases. The proposal requires surviving legacy keys to be covered before new funding opens. The migration mechanism remains open.
@@ -107,20 +100,19 @@ The full pre-Izar parent still needs validation under its original commitment. T
 
 ## What if the EL and CL disagree about a key?
 
-<div class="grid">
-<div class="card">
-<h3>Separate keys at admission</h3>
-<p><strong>Version prefix:</strong> add one byte before the 40-byte key and include it in validator identity.</p>
-<p><strong>Fixed key patterns:</strong> reserve different patterns for EIP-8483 and EIP-8394 while keeping keys at 40 bytes.</p>
+<div role="img" aria-label="Three alternatives: distinguish identities with a version byte, partition the 40-byte keys by fixed patterns, or return principal to the execution layer after consensus rejection.">
+<div class="lane">
+  <strong>Version byte</strong><div class="step">40-byte public key</div><div class="arrow">→</div><div class="step"><strong>Version</strong> + 40-byte public key</div>
 </div>
-<div class="card teal">
-<h3>Return principal after rejection</h3>
-<p class="path">EL accepts → CL rejects → EL refund</p>
-<p>Define which invariant triggers a refund, who receives it, and how the protocol pays it exactly once.</p>
+<div class="lane">
+  <strong>Fixed key patterns</strong><div class="step">EIP-8483 → pattern A<br>EIP-8394 → pattern B</div><div class="arrow">→</div><div class="step">Two disjoint sets of 40-byte keys</div>
+</div>
+<div class="lane refund">
+  <strong>CL-to-EL refund</strong><div class="step">EL accepts → CL rejects</div><div class="arrow">→</div><div class="step">Return principal through the EL</div>
 </div>
 </div>
 
-<div class="takeaway">These are design alternatives. The draft specifies an occupancy registry and leaves the migration treatment open.</div>
+<div class="takeaway">Alternatives for discussion</div>
 
 <!--
 A version stored as metadata alone would not separate identities. It would need consistent lookup and migration rules. Fixed patterns constrain key generation and need a treatment for keys generated before the fork. For CL-to-EL refunds, specify recipient and accounting across the queue and reorgs. The draft records carry no payer or refund recipient, and the funder may differ from the holder of the withdrawal credentials. The refund path would address principal recovery even when an acceptance invariant fails, while the key proposals aim to prevent an identity conflict.
@@ -128,18 +120,14 @@ A version stored as metadata alone would not separate identities. It would need 
 
 ---
 
-## Why receipt logs and EL preregistration?
+## How the contract admits funding
 
-| Alternative | Design trade-off |
-| --- | --- |
-| **EL queue** | Absorbs bursts and permits larger submissions. It adds delayed forwarding. Pools that track their queued ETH also need to include that balance in their accounting. Receipt logs forward accepted requests in the same block. |
-| **Small initial deposit** | Reserves a key by funding it early. An unfunded EL reservation lets the CL entry wait until the pool can fund it. |
-| **CL preregistration** | Makes the commitment available in beacon state. An EL commitment lets the deposit contract verify and enforce the pool’s settings during funding. |
-
-<p class="source"><a href="https://github.com/ethereum/EIPs/pull/12968#discussion_r4977477748">Batching and queue feedback</a> · <a href="https://github.com/ethereum/EIPs/pull/12968#issuecomment-7839879781">Delegated staking workflow</a></p>
+<div class="figure"><img src="assets/contract-admission.svg" alt="Activity diagram showing direct deposit, preregistration, finalization and top-up checks and reverts." style="width:100%;height:445px"></div>
 
 <!--
-The log route gives batching contracts a per-block cap, so a quota read is useful inside the transaction. The pool can resize its batch after earlier transactions use some capacity. Preregistration eliminates resupplying the 2,264-byte proof during batch funding. Gas and implementation savings reported in the thread are preliminary.
+Why receipt logs? An EL queue absorbs bursts and permits larger submissions, but adds delayed forwarding and a queued balance for pools to track. Receipt logs forward accepted requests in the same block. Capacity reads let a pool resize a batch during execution.
+Why EL preregistration? A small initial deposit reserves a key by funding it early. EL preregistration lets the consensus entry wait until funding. A CL preregistration places the commitment in beacon state. An EL commitment lets the deposit contract verify and enforce the pool’s settings during funding.
+Operator context: https://github.com/ethereum/EIPs/pull/12968#discussion_r4977477748 and https://github.com/ethereum/EIPs/pull/12968#issuecomment-7839879781
 -->
 
 ---
@@ -158,12 +146,6 @@ Ask CL implementers to name the smallest migration rule they can implement and t
 
 ---
 
-## Backup · Contract admission
-
-<div class="figure"><img src="assets/contract-admission.svg" alt="Activity diagram for direct deposits, preregistration, finalization and top-up admission and reverts." style="width:100%;height:440px"></div>
-
----
-
 ## Backup · Request budgets and collision resistance
 
 - **Budget.** The draft's combined cap is provisionally **64**. The split and any deposit minimum or fee are open.
@@ -175,15 +157,3 @@ Ask CL implementers to name the smallest migration rule they can implement and t
 <!--
 A generic chosen-pair collision in a 256-bit digest gives about 128 bits of classical collision resistance. Aliasing a particular honest key is a fixed-target problem. If 160-bit collision resistance is required, review the signed-settings digest as well as registry addressing. The draft does not implement a wider map.
 -->
-
----
-
-## Backup · Request delivery
-
-<div class="figure"><img src="assets/request-delivery.svg" alt="Funding calls emit logs. The execution layer derives separate deposit and top-up lists, and the consensus layer enqueues deposits first." style="height:470px"></div>
-
----
-
-## Backup · Fork handoff
-
-<div class="figure"><img src="assets/fork-handoff.svg" alt="Before Izar the execution layer records forwarded EIP-8483 keys. At Izar old forwarding ends and the end-of-block call enables the new contract." style="height:470px"></div>
