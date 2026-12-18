@@ -92,7 +92,7 @@ This is an interface sketch. The registry key is the domain-separated hash of th
 
 <!-- _class: admission -->
 
-## How the contract admits funding
+## Funding
 
 <div class="figure"><img src="assets/contract-admission.svg" alt="Activity diagram showing direct deposit, preregistration, finalization and top-up checks and reverts." style="width:100%;height:525px"></div>
 
