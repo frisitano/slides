@@ -60,7 +60,7 @@ The pool intends to create a validator with its own withdrawal credentials. If t
 class DepositContract:
     enabled: bool
     registry: dict[Bytes32, U256]  # hash(pubkey) -> registry word
-    deposit_cap: int            # Registry: 0 unused, 1 occupied, >1 preregistration commitment.
+    deposit_cap: int               # Registry: 0 unused, 1 occupied, >1 preregistration commitment.
     top_up_cap: int
     deposit_count: int
     top_up_count: int
